@@ -1,0 +1,39 @@
+Reasoning for Exercise 5.2: Noise and Uncertainties Plot
+
+CENTRAL VALUE ESTIMATION:
+- Method: Arithmetic mean of all measurements at each working set size
+- Rationale: With 8 independent runs, the arithmetic mean provides the best estimate of
+  the true expected bandwidth. This assumes measurements are normally distributed around
+  the true value, which is reasonable for performance measurements with system noise.
+
+UNCERTAINTY REPRESENTATION:
+- Method: Standard deviation (σ) shown as shaded bands around the mean
+- Rationale:
+  1. Standard deviation captures the spread of measurements, reflecting run-to-run
+     variability due to system noise, cache effects, and scheduling variations.
+  2. Shaded bands (fill_between) are preferred over error bars because:
+     - They are less visually cluttered with multiple data points
+     - They clearly show the confidence region without obscuring the trend line
+     - They make it easy to identify regions with high vs low variability
+  3. Using ±1σ (standard deviation) rather than standard error because:
+     - Standard deviation shows the actual spread of individual measurements
+     - Standard error (σ/√n) would show confidence in the mean estimate but would
+       underrepresent the actual run-to-run variability users might experience
+     - For performance benchmarking, understanding the range of possible outcomes is
+       more valuable than the precision of the mean estimate
+
+SCALING AND STYLE CHOICES:
+- Same as Exercise 5.1: logarithmic X-axis, linear Y-axis
+- Cache boundary markers and labels retained for context
+- Semi-transparent shading (alpha=0.15) allows overlapping regions to remain visible
+- Line plot with markers shows the central estimate clearly
+
+OBSERVATIONS:
+- Small working sets (in-cache) show relatively low variance, indicating consistent
+  performance when data fits in cache
+- Larger working sets show higher variance, likely due to:
+  * Competition with other system processes for cache and memory bandwidth
+  * NUMA effects and memory controller arbitration
+  * Variable memory access patterns due to address randomization
+- The variance is generally small (tight bands), indicating good reproducibility of
+  the benchmark measurements

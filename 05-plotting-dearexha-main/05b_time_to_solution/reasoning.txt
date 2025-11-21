@@ -1,0 +1,96 @@
+Reasoning for Exercise 5.5: Time to Solution and Scaling (BONUS)
+
+OVERVIEW:
+This exercise analyzes the parallel scaling behavior of a Lattice QCD linear solver
+running on Juwels Booster GPUs. Three complementary views are provided to understand
+different aspects of parallel performance.
+
+DATA PRESENTATION STRATEGY:
+- Three separate plots plus one combined figure:
+  1. Time to solution (raw performance metric)
+  2. Speedup (normalized to single-GPU baseline)
+  3. Parallel efficiency (fraction of ideal speedup achieved)
+- Rationale: Each metric reveals different aspects of scaling:
+  * Time to solution: Shows absolute performance improvement
+  * Speedup: Shows relative improvement normalized to baseline
+  * Efficiency: Shows how well resources are utilized
+
+UNCERTAINTY QUANTIFICATION:
+- Method: Standard deviation from 40 measurements per GPU count
+- Display: Error bars with caps on all three plots
+- Error propagation:
+  * For time to solution: Direct standard deviation
+  * For speedup S = t₁/tₙ: σ_S = S × √((σ_t₁/t₁)² + (σ_tₙ/tₙ)²)
+  * For efficiency P = t₁/(n×tₙ): Same formula as speedup (n is constant)
+- Rationale: Error bars show measurement variability and provide confidence intervals
+  for comparing scaling behavior across different GPU counts
+
+PLOT 1: TIME TO SOLUTION
+- Y-axis: Linear scale (time in seconds)
+- X-axis: Log₂ scale (powers of 2: 1, 2, 4, 8, 16, 32, 64 GPUs)
+- Shows dramatic decrease from ~19.6s (1 GPU) to ~2.8s (16 GPUs)
+- Reveals scaling plateau/degradation beyond 16 GPUs
+- Error bars show good reproducibility (small relative variance)
+
+PLOT 2: SPEEDUP
+- Includes measured speedup and ideal (linear) scaling reference
+- Ideal scaling: S = n (doubling GPUs doubles speedup)
+- Measured speedup closely follows ideal up to 8-16 GPUs
+- Shows saturation beyond 16 GPUs (speedup ~7 for both 32 and 64 GPUs)
+- Error bars propagated from time measurements show uncertainty in speedup estimate
+
+PLOT 3: PARALLEL EFFICIENCY
+- Shows efficiency as percentage (100% = perfect scaling)
+- Efficiency = (Speedup / Number of GPUs) × 100%
+- High efficiency (>90%) maintained up to 8 GPUs
+- Moderate efficiency (~70%) at 16 GPUs
+- Poor efficiency (<25%) at 32-64 GPUs due to communication overhead
+- Horizontal line at 100% marks ideal efficiency for reference
+
+SCALING CHOICES:
+- X-axis (GPU count): Log₂ scale
+  * Rationale: GPU counts are powers of 2, and log scale shows all points clearly
+  * Equal spacing on log scale emphasizes the doubling pattern
+  * Makes it easy to see scaling behavior across the full range
+- Y-axis:
+  * Time to solution: Linear (shows absolute time in seconds)
+  * Speedup: Linear (shows multiples of baseline performance)
+  * Efficiency: Linear percentage (0-110%, with 100% as ideal reference)
+
+VISUAL DESIGN:
+- Different colors for the three metrics (blue, green, red) aid quick identification
+- Dashed black line shows ideal behavior (linear speedup / 100% efficiency)
+- Error bars with caps clearly indicate measurement uncertainty
+- Grid helps read off specific values
+- Markers at each data point show discrete measurements
+
+INTERPRETATION AND OBSERVATIONS:
+1. Strong Scaling Up to 8 GPUs:
+   - Near-linear speedup (efficiency > 90%)
+   - Communication overhead is minimal
+   - Problem size is large enough to keep all GPUs busy
+
+2. Moderate Scaling at 16 GPUs:
+   - Speedup ~11x (efficiency ~70%)
+   - Beginning to see effects of communication overhead
+   - Still achieving good acceleration
+
+3. Scaling Saturation Beyond 16 GPUs:
+   - Time plateaus at ~2.75-2.85s for 16, 32, and 64 GPUs
+   - Speedup saturates at ~7x (relative to 1 GPU)
+   - Efficiency drops dramatically (<25% at 64 GPUs)
+   - Communication and synchronization overhead dominates
+   - Problem may be too small to benefit from more GPUs
+   - This indicates a practical scaling limit for this problem size
+
+4. Measurement Variability:
+   - Small error bars indicate good reproducibility
+   - Slightly higher variance at 8 and 64 GPUs (possibly due to system noise)
+   - Overall variance is <2% of mean, showing stable measurements
+
+PRACTICAL IMPLICATIONS:
+- For this problem size, using 8-16 GPUs provides the best cost-efficiency
+- Beyond 16 GPUs, diminishing returns make additional resources wasteful
+- To benefit from more GPUs, a larger problem size would be needed
+- The plateau demonstrates Amdahl's Law: fixed serial/communication portions
+  limit maximum speedup
