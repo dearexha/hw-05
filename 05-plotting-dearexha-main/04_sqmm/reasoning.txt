@@ -1,0 +1,59 @@
+Reasoning for Exercise 5.4: SQMM Benchmark Plot
+
+DATA PRESENTATION STRATEGY:
+- Method: Two side-by-side subplots, one per implementation
+- Rationale:
+  1. The primary comparison is between the two implementations (standard ijk vs
+     cache-optimized ikj loop order) to understand the impact of loop reordering.
+  2. Within each implementation, we compare 4 optimization levels (-O0 to -O3) to
+     see how compiler optimization affects performance.
+  3. Side-by-side layout enables direct visual comparison of the two implementations
+     while keeping each plot readable with 4 data series per subplot.
+
+SCALING CHOICES:
+1. X-axis (Working Set Size): Logarithmic scale
+   - Rationale: The data spans from ~0.046 KiB to ~49,152 KiB (4+ orders of magnitude)
+   - Logarithmic scale reveals performance behavior across all size ranges
+   - Matrix multiplication has complex cache behavior involving 3 matrices (A, B, C),
+     so cache effects appear across a wide range of working set sizes
+
+2. Y-axis (Performance): Linear scale
+   - Rationale: Performance values range from ~0.27 to ~8 Gflop/s (modest range)
+   - Linear scale makes it easy to compare absolute performance differences
+   - Allows clear visualization of the significant performance gap between:
+     * No optimization (-O0) and optimized code (-O1/-O2/-O3)
+     * Standard and cache-optimized implementations
+
+VISUAL ENCODING:
+- Four distinct colors and markers for the four optimization levels
+- Consistent color scheme across both subplots for easy comparison
+- Legend indicates optimization level (-O0, -O1, -O2, -O3)
+- Line connections show trends across problem sizes
+
+ADDITIONAL CONTEXT:
+- Light vertical dotted lines indicate cache boundaries (L1D, L2, L3)
+- These are less prominent (alpha=0.3, dotted style) than in STREAM plots because:
+  1. Matrix multiplication's cache behavior is more complex (3 matrices involved)
+  2. The "working set" calculation may not directly correspond to when data fits in cache
+  3. They serve as rough reference points rather than definitive boundaries
+
+OBSERVATIONS ENABLED BY THIS PLOT:
+1. Compiler optimization impact:
+   - -O0 (no optimization) shows poor performance (~0.3-0.4 Gflop/s)
+   - -O1/-O2/-O3 show significant improvement (often >10x speedup)
+   - -O2 and -O3 typically perform similarly for this compute-bound kernel
+
+2. Implementation comparison:
+   - Cache-optimized (ikj) implementation can show better performance than standard (ijk)
+   - The benefit is most visible at certain problem sizes where cache effects matter
+   - Loop reordering improves data locality, especially for matrix B access
+
+3. Scaling behavior:
+   - Small matrices show relatively poor performance (setup overhead dominates)
+   - Medium-sized matrices that fit partially in cache show variable performance
+   - Large matrices show the sustained computational performance of the implementation
+
+4. Cache effects:
+   - Unlike STREAM (pure memory bandwidth), matrix multiplication is compute-bound
+   - Cache effects are less dramatic but still visible as performance fluctuations
+   - The working set size includes all 3 matrices, making cache analysis complex

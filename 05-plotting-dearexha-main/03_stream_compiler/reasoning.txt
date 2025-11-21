@@ -1,0 +1,53 @@
+Reasoning for Exercise 5.3: Compiler Dependence Plot
+
+DATA PRESENTATION STRATEGY:
+- Method: 2x2 grid of subplots, one per kernel
+- Rationale:
+  1. With 4 kernels × 4 compiler configurations = 16 data series, plotting all on one
+     graph would be too cluttered and make comparisons difficult.
+  2. Separating by kernel allows direct comparison of compiler performance for the same
+     operation, which is the primary question of interest.
+  3. Within each subplot, all 4 compiler configurations are shown with different colors
+     and markers, making it easy to compare their relative performance.
+  4. This layout enables both:
+     - Horizontal comparison: How does the same compiler perform across kernels?
+     - Vertical comparison: How do different compilers perform on the same kernel?
+
+VISUAL ENCODING:
+- Colors distinguish between compiler families:
+  * Blue tones for GCC compilers
+  * Orange/red tones for Clang compilers
+- Different markers (circle, square, triangle, diamond) provide redundant encoding
+- Line style remains consistent (solid) to avoid visual clutter
+- Shaded regions show ±1σ variance as in Exercise 5.2
+
+DESIGN CHOICES:
+1. Reduced marker frequency (markevery=2) to reduce visual clutter with dense data points
+2. Single legend in top-left subplot to avoid repetition while remaining accessible
+3. Cache region labels only on top row to reduce redundancy
+4. Shared y-axis label meaning (Bandwidth in GB/s) but independent scales per subplot
+   to maximize readability of each kernel's behavior
+5. Common x-axis labels only on bottom row following standard subplot conventions
+
+SCALING:
+- Logarithmic x-axis as in previous exercises (spanning 4+ orders of magnitude)
+- Linear y-axis for bandwidth (spanning ~20-200 GB/s range)
+- Independent y-axis ranges per subplot to optimize space usage for each kernel's
+  specific bandwidth range
+
+MESSAGE CONVEYED:
+The plot enables viewers to:
+1. Compare compiler performance within each kernel type
+2. Assess whether compiler choice affects in-cache vs streaming performance differently
+3. Identify if newer compiler versions (2025) provide performance improvements over
+   older versions (2024)
+4. Determine if GCC vs Clang produces consistently better or worse results
+5. Evaluate the consistency (variance) of each compiler's output
+
+OBSERVATIONS:
+- All compilers produce similar bandwidth patterns across cache hierarchies
+- Minor differences exist, particularly in the L1/L2 cache regions
+- Variance (shaded bands) is generally small, indicating reproducible results
+- Compiler choice has relatively modest impact on memory-bound STREAM kernels, as
+  these operations are fundamentally limited by memory system performance rather than
+  instruction optimization

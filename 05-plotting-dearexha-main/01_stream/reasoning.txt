@@ -1,0 +1,50 @@
+Reasoning for Exercise 5.1: STREAM Benchmark Plot
+
+SCALING CHOICES:
+1. X-axis (Working Set Size): Logarithmic scale
+   - Rationale: The working set size spans several orders of magnitude (from ~0.06 KiB to
+     ~16,384 KiB), making a logarithmic scale essential for visibility of all data points.
+   - This allows clear visualization of behavior across all cache levels (L1D, L2, L3) and
+     the streaming region where data exceeds all caches.
+   - Linear scale would compress the small working set sizes and make patterns unreadable.
+
+2. Y-axis (Memory Bandwidth): Linear scale
+   - Rationale: Bandwidth values range from ~20 to ~200 GB/s, a relatively modest range
+     that is best represented on a linear scale.
+   - Linear scale makes it intuitive to compare absolute bandwidth differences between
+     kernels and regions.
+   - Allows easy identification of peak bandwidth achieved in each region.
+
+STYLE CHOICES:
+1. Color-coded kernels with distinct markers
+   - Four distinct colors and marker shapes (circle, square, triangle, diamond) make it
+     easy to distinguish the kernels even in grayscale printing.
+   - Alpha transparency (0.8) prevents overlapping lines from obscuring data.
+
+2. Cache region indicators
+   - Vertical dashed gray lines mark typical cache boundaries for JURECA-DC (AMD EPYC 7742):
+     * L1D: 32 KiB
+     * L2: 512 KiB
+     * L3: 16 MiB (16,384 KiB)
+   - Text labels identify the four regions of interest: L1D, L2, L3, and Streaming.
+   - These help viewers immediately understand performance degradation as data moves
+     through the cache hierarchy to main memory.
+
+3. Grid and markers
+   - Light grid (alpha=0.3) aids in reading off specific values.
+   - Markers at every data point show all measured points clearly.
+   - Line connections between markers help visualize trends.
+
+4. Legend and labels
+   - Clear axis labels with units (KiB, GB/s) prevent ambiguity.
+   - Kernel names in uppercase in the legend for clarity.
+   - Title summarizes the plot content.
+
+INTERPRETATION:
+The plot clearly shows:
+- High bandwidth in L1D cache region (working set < 32 KiB)
+- Performance drops as working set exceeds L1D and fits in L2 (32-512 KiB)
+- Further degradation when data exceeds L2 and uses L3 (512 KiB - 16 MiB)
+- Lowest bandwidth in streaming region (> 16 MiB) when data must come from DRAM
+- Triad and Add kernels show lower bandwidth than Copy and Scale due to their higher
+  memory traffic (3 arrays vs 2 arrays accessed)
